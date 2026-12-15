@@ -1582,10 +1582,12 @@ void TokenError(READFILE Stream,char * Message) {
         RestOfLine[strlen(RestOfLine)-1] = '\0';
     }
 
-    sprintf(ErrorMessage,
-"Line %d Char %d Token \"%s\" continuing with \"%s\" : %s",
+//----Copy at most 800 characters, and mark the message if it was truncated
+    if (snprintf(ErrorMessage,801,"Line %d Char %d Token \"%s\" continuing with \"%s\" : %s",
 Stream->Line,Stream->Character,CurrentToken(Stream)->NameToken,RestOfLine,
-Message == NULL ? "" : Message);
+Message == NULL ? "" : Message) > 800) {
+        strcat(ErrorMessage,"... (truncated)");
+    }
     ReportError("SyntaxError",ErrorMessage,1);
 }
 //-------------------------------------------------------------------------------------------------
