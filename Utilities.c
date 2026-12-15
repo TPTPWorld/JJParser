@@ -315,7 +315,7 @@ int RunSystemCommand(char * Command) {
         return(Status != 0);
     } else if (Status == -1) {
 //---- system() failed
-        sprintf(ErrorMessage,"Execution of system(%s) failed, due to %s",Command,strerror(errno));
+        snprintf(ErrorMessage,sizeof(ErrorMessage),"Execution of system(%s) failed, due to %s",Command,strerror(errno));
         ReportError(NULL,ErrorMessage,1);
         return(0);
     } else if (WIFEXITED(Status) && WEXITSTATUS(Status) == 0) {
@@ -323,7 +323,7 @@ int RunSystemCommand(char * Command) {
         return(1);
     } else {
 //----Command failed
-        sprintf(ErrorMessage,"Execution of %s failed, due to %s",Command,strerror(errno));
+        snprintf(ErrorMessage,sizeof(ErrorMessage),"Execution of %s failed, due to %s",Command,strerror(errno));
         ReportError(NULL,ErrorMessage,1);
         return(0);
     }

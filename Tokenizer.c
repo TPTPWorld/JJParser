@@ -78,7 +78,7 @@ void CharacterError(READFILE Stream) {
     } else if (Stream->StringFileContent != NULL) {
         strncat(RestOfLine,Stream->StringFileContent + Stream->StringOffset,20);
     }
-    sprintf(ErrorMessage,"Line %d Char %d Character \"%c\" continuing with \"%s\"\n",
+    snprintf(ErrorMessage,sizeof(ErrorMessage),"Line %d Char %d Character \"%c\" continuing with \"%s\"\n",
 Stream->Line,Stream->Character,CurrentCharacter(Stream),RestOfLine);
     ReportError("SyntaxError",ErrorMessage,1);
 }
@@ -448,7 +448,7 @@ char * StatusToString(StatusType Status) {
             return("exit");
             break;
         default:
-            sprintf(ErrorMessage,"Not a role to make into a string, index is %d",Status);
+            snprintf(ErrorMessage,sizeof(ErrorMessage),"Not a role to make into a string, index is %d",Status);
             CodingError(ErrorMessage);
             return(NULL);
             break;
@@ -573,7 +573,7 @@ ConnectiveType StringToConnective(char * ConnectiveString) {
     if (!strcmp(ConnectiveString,"(.)")) {
         return(circle);
     }
-    sprintf(ErrorMessage,"Not a string to make into a connective: %s",ConnectiveString);
+    snprintf(ErrorMessage,sizeof(ErrorMessage),"Not a string to make into a connective: %s",ConnectiveString);
     CodingError(ErrorMessage);
     return(none);
 }
@@ -704,7 +704,7 @@ char * ConnectiveToString(ConnectiveType Connective) {
             return("none");
             break;
         default:
-            sprintf(ErrorMessage,"Not a connective to make into a string, index is %d",Connective);
+            snprintf(ErrorMessage,sizeof(ErrorMessage),"Not a connective to make into a string, index is %d",Connective);
             CodingError(ErrorMessage);
             return(NULL);
             break;
@@ -736,7 +736,7 @@ SyntaxType StringToSyntax(char * SyntaxString) {
     if (!strcmp(SyntaxString,"include")) {
         return(include);
     }
-    sprintf(ErrorMessage,"Not a string to make into a syntax type: %s",SyntaxString);
+    snprintf(ErrorMessage,sizeof(ErrorMessage),"Not a string to make into a syntax type: %s",SyntaxString);
     CodingError(ErrorMessage);
     return(nontype);
 }
@@ -792,7 +792,7 @@ char * TokenTypeToString(TokenType Type) {
             return("endeof");
             break;
         default:
-            sprintf(ErrorMessage,"Not a token type to make into a string, index is %d",Type);
+            snprintf(ErrorMessage,sizeof(ErrorMessage),"Not a token type to make into a string, index is %d",Type);
             CodingError(ErrorMessage);
             return(NULL);
             break;
@@ -838,7 +838,7 @@ char * SyntaxToString(SyntaxType Syntax) {
             return("nontype");
             break;
         default:
-            sprintf(ErrorMessage,"Not a syntax type to make into a string, index is %d",Syntax);
+            snprintf(ErrorMessage,sizeof(ErrorMessage),"Not a syntax type to make into a string, index is %d",Syntax);
             CodingError(ErrorMessage);
             return(NULL);
             break;
@@ -899,7 +899,7 @@ char * TermTypeToString(TermType Type) {
             return("nonterm");
             break;
         default:
-            sprintf(ErrorMessage,"Not a term type to make into a string, index is %d",Type);
+            snprintf(ErrorMessage,sizeof(ErrorMessage),"Not a term type to make into a string, index is %d",Type);
             CodingError(ErrorMessage);
             return(NULL);
             break;
@@ -927,7 +927,7 @@ SyntaxType NestedTermTypeToSyntax(TermType Type) {
             return(tptp_cnf);
             break;
         default:
-            sprintf(ErrorMessage,"Not a nested term type to make into a syntax, index is %d",Type);
+            snprintf(ErrorMessage,sizeof(ErrorMessage),"Not a nested term type to make into a syntax, index is %d",Type);
             CodingError(ErrorMessage);
             return(nontype);
             break;
@@ -1636,7 +1636,7 @@ int TakeTokenType(READFILE Stream,TokenType Type) {
         TakeCurrentToken(Stream);
         return(1);
     } else {
-        sprintf(ErrorMessage,"Wrong token type, expected %s",TokenTypeToString(Type));
+        snprintf(ErrorMessage,sizeof(ErrorMessage),"Wrong token type, expected %s",TokenTypeToString(Type));
         TokenError(Stream,ErrorMessage);
         return(0);
     }
@@ -1650,7 +1650,7 @@ int TakeToken(READFILE Stream,TokenType Type,char * Value) {
         TakeCurrentToken(Stream); 
         return(1);
     } else {
-        sprintf(ErrorMessage,"Wrong token type or value, expected %s with value \"%s\"",
+        snprintf(ErrorMessage,sizeof(ErrorMessage),"Wrong token type or value, expected %s with value \"%s\"",
 TokenTypeToString(Type),Value);
         TokenError(Stream,ErrorMessage);
         return(0);
@@ -1662,7 +1662,7 @@ void EnsureTokenType(READFILE Stream,TokenType Type) {
     static String ErrorMessage;
 
     if (!CheckTokenType(Stream,Type)) {
-        sprintf(ErrorMessage,"Wrong token type, expected %s",TokenTypeToString(Type));
+        snprintf(ErrorMessage,sizeof(ErrorMessage),"Wrong token type, expected %s",TokenTypeToString(Type));
         TokenError(Stream,ErrorMessage);
     }
 }
@@ -1672,7 +1672,7 @@ void EnsureTokenNotType(READFILE Stream,TokenType NotType) {
     static String ErrorMessage;
 
     if (CheckTokenType(Stream,NotType)) {
-        sprintf(ErrorMessage,"Wrong token type, not expecting %s",TokenTypeToString(NotType));
+        snprintf(ErrorMessage,sizeof(ErrorMessage),"Wrong token type, not expecting %s",TokenTypeToString(NotType));
         TokenError(Stream,ErrorMessage);
     }
 }
@@ -1682,7 +1682,7 @@ void EnsureToken(READFILE Stream,TokenType Type,char * Value) {
     static String ErrorMessage;
 
     if (!CheckToken(Stream,Type,Value)) {
-        sprintf(ErrorMessage,"Wrong token type or value, expected %s with value \"%s\"",
+        snprintf(ErrorMessage,sizeof(ErrorMessage),"Wrong token type or value, expected %s with value \"%s\"",
 TokenTypeToString(Type),Value);
         TokenError(Stream,ErrorMessage);
     }
@@ -1696,7 +1696,7 @@ int AcceptTokenType(READFILE Stream,TokenType Type) {
         NextToken(Stream); 
         return(1);
     } else {
-        sprintf(ErrorMessage,"Wrong token type, expected %s",TokenTypeToString(Type));
+        snprintf(ErrorMessage,sizeof(ErrorMessage),"Wrong token type, expected %s",TokenTypeToString(Type));
         TokenError(Stream,ErrorMessage);
         return(0);
     }
@@ -1710,7 +1710,7 @@ int AcceptToken(READFILE Stream,TokenType Type,char * Value) {
         NextToken(Stream); 
         return(1);
     } else {
-        sprintf(Message,"Wrong token type or value, expected %s with value \"%s\"",
+        snprintf(Message,sizeof(Message),"Wrong token type or value, expected %s with value \"%s\"",
 TokenTypeToString(Type),Value);
         TokenError(Stream,Message);
         return(0);

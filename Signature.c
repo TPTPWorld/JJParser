@@ -158,9 +158,9 @@ SYMBOLNODE NewSignatureNode(char * Name,int Arity,int AppliedArity,int InternalS
     Symbol = (SYMBOLNODE)Malloc(sizeof(SymbolNodeType));
     Symbol->NameSymbol = CopyHeapString(Name);
     if (isupper(Name[0])) {
-        sprintf(ShortName,"X%d",++GlobalSymbolIndex);
+        snprintf(ShortName,sizeof(ShortName),"X%d",++GlobalSymbolIndex);
     } else if (islower(Name[0])) {
-        sprintf(ShortName,"s%d",++GlobalSymbolIndex);
+        snprintf(ShortName,sizeof(ShortName),"s%d",++GlobalSymbolIndex);
     } else {
         strcpy(ShortName,Name);
     }
@@ -376,7 +376,7 @@ SYMBOLNODE IsSymbolInSignatureList(SYMBOLNODE List,char * Name,int Arity,READFIL
             } else {
                 if (Stream != NULL && List->NumberOfUses > 0 && GetStreamWarnings(Stream)) {
 //----Warning if symbol overloading is not allowed
-                    sprintf(DuplicateArity,"Multiple arity symbol %s, arity %d and looking for %d",
+                    snprintf(DuplicateArity,sizeof(DuplicateArity),"Multiple arity symbol %s, arity %d and looking for %d",
 Name,GetSignatureArity(List),Arity);
                     TokenWarning(Stream,DuplicateArity);
                 }
@@ -406,7 +406,7 @@ SYMBOLNODE RecursiveIsSymbolInSignatureList(SYMBOLNODE List,char * Name,int Arit
         } else {
             if (Stream != NULL && List->NumberOfUses > 0 && GetStreamWarnings(Stream)) {
 //----Warning if symbol overloading is not allowed
-                sprintf(DuplicateArity,"Multiple arity symbol %s, arity %d and looking for %d",
+                snprintf(DuplicateArity,sizeof(DuplicateArity),"Multiple arity symbol %s, arity %d and looking for %d",
 Name,GetSignatureArity(List),Arity);
                 TokenWarning(Stream,DuplicateArity);
             }
@@ -436,7 +436,7 @@ READFILE Stream) {
             } else {
                 if (Stream != NULL && (*List)->NumberOfUses > 0 && GetStreamWarnings(Stream)) {
 //----Warning if symbol overloading is not allowed
-                    sprintf(DuplicateArity,"Multiple arity symbol %s, arity %d and looking for %d",
+                    snprintf(DuplicateArity,sizeof(DuplicateArity),"Multiple arity symbol %s, arity %d and looking for %d",
 Name,GetSignatureArity(*List),Arity);
                     TokenWarning(Stream,DuplicateArity);
                 }
@@ -466,7 +466,7 @@ READFILE Stream) {
         } else {
             if (Stream != NULL && (*List)->NumberOfUses > 0 && GetStreamWarnings(Stream)) {
 //----Warning if symbol overloading is not allowed
-                sprintf(DuplicateArity,"Multiple arity symbol %s, arity %d and looking for %d",
+                snprintf(DuplicateArity,sizeof(DuplicateArity),"Multiple arity symbol %s, arity %d and looking for %d",
 Name,GetSignatureArity(*List),Arity);
                 TokenWarning(Stream,DuplicateArity);
             }
@@ -509,7 +509,7 @@ int InternalSymbol,READFILE Stream) {
             } else {
                 if (Stream != NULL && (*Current)->NumberOfUses > 0 && GetStreamWarnings(Stream)) {
 //----Warning if symbol overloading is not allowed
-                    sprintf(DuplicateArity,"Multiple arity symbol %s, arity %d and now also %d",
+                    snprintf(DuplicateArity,sizeof(DuplicateArity),"Multiple arity symbol %s, arity %d and now also %d",
 Name,GetSignatureArity(*Current),Arity);
                     TokenWarning(Stream,DuplicateArity);
                 }
@@ -543,7 +543,7 @@ SYMBOLNODE InsertNodeIntoSignatureList(SYMBOLNODE * List,SYMBOLNODE NodeToInsert
 //----Same name and arity - something wrong here
     if (!strcmp(GetSignatureSymbol(*List),NodeToInsert->NameSymbol) &&
 GetSignatureArity(*List) == NodeToInsert->Arity) {
-        sprintf(DoubleUsage,"Symbol %s/%d already exists",NodeToInsert->NameSymbol,
+        snprintf(DoubleUsage,sizeof(DoubleUsage),"Symbol %s/%d already exists",NodeToInsert->NameSymbol,
 NodeToInsert->Arity);
         ReportError(NULL,DoubleUsage,1);
         return(NULL);
@@ -587,7 +587,7 @@ Stream));
             return(InsertIntoSignatureList(&(Signature->NonLogicals),Name,Arity,-1,0,Stream));
             break;
         default:
-            sprintf(ErrorMessage,"Unknown type for signature, %s %d",Name,Arity);
+            snprintf(ErrorMessage,sizeof(ErrorMessage),"Unknown type for signature, %s %d",Name,Arity);
             CodingError(ErrorMessage);
             return(NULL);
             break;

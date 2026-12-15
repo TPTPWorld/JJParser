@@ -181,7 +181,7 @@ char * ExpandAndFindFileName(char * FileName,char * IncludingFileName,String Exp
     if (IncludingFileName == NULL) {
         if (getcwd(ExpandedFileName,MAXPATHLEN) == NULL) {
             perror("Getting CWD");
-            sprintf(ErrorMessage,"Could not get the CWD");
+            snprintf(ErrorMessage,sizeof(ErrorMessage),"Could not get the CWD");
             ReportError("OSError",ErrorMessage,0);
             return(NULL);
         }
@@ -281,7 +281,7 @@ FILE * OpenFileInMode(String FileName,char * Mode) {
     
     if ((Stream = fopen(FileName,Mode)) == NULL) {
         perror("Opening file");
-        sprintf(ErrorMessage,"Could not open file %s in %s mode",FileName,Mode);
+        snprintf(ErrorMessage,sizeof(ErrorMessage),"Could not open file %s in %s mode",FileName,Mode);
         ReportError("OSError",ErrorMessage,0);
         return(NULL);
     } else {
@@ -485,7 +485,7 @@ void RemoveFile(String FileName) {
 
     if (unlink(FileName) == -1) {
         perror("Deleting file/directory");
-        sprintf(ErrorMessage,"Could not delete %s",FileName);
+        snprintf(ErrorMessage,sizeof(ErrorMessage),"Could not delete %s",FileName);
         ReportError("OSError",ErrorMessage,0);
     }
 }

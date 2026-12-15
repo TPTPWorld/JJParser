@@ -124,7 +124,7 @@ AllowVariableRenaming,RenamedVariables));
 AllowVariableRenaming,RenamedVariables));
             break;
         default:
-            sprintf(ErrorMessage,"ERROR: %s is not a term type for comparison",
+            snprintf(ErrorMessage,sizeof(ErrorMessage),"ERROR: %s is not a term type for comparison",
 TermTypeToString(Term1->Type));
             CodingError(ErrorMessage);
             return(0);
@@ -214,7 +214,7 @@ AllowVariableRenaming,AllowCommutation,RenamedVariables);
 //DEBUG printf("\n");
             break;
         default:
-            sprintf(ErrorMessage,"ERROR: %s is not a formula type for comparison",
+            snprintf(ErrorMessage,sizeof(ErrorMessage),"ERROR: %s is not a formula type for comparison",
 FormulaTypeToString(Formula1->Type));
             CodingError(ErrorMessage);
             Result = 0;

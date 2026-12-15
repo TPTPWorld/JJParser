@@ -260,7 +260,7 @@ void XMLPrintTSTPFormula(XMLOutput Out,FORMULA Formula) {
                 if (
 (Quantifier == existential) &&
 (Formula->FormulaUnion.QuantifiedFormula.ExistentialCount > 0))
-                    sprintf(count,"%.*d",(int)sizeof(count)-1,
+                    snprintf(count,sizeof(count),"%.*d",(int)sizeof(count)-1,
 Formula->FormulaUnion.QuantifiedFormula.ExistentialCount);
 //----List variables for same quantifiers
                 while (

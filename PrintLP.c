@@ -116,7 +116,7 @@ char * LPConnectiveToString(ConnectiveType Connective) {
             return("=");
             break;
         default:
-            sprintf(ErrorMessage,"Connective %s unknown for printing LP",
+            snprintf(ErrorMessage,sizeof(ErrorMessage),"Connective %s unknown for printing LP",
 ConnectiveToString(Connective));
             CodingError(ErrorMessage);
             return(NULL);
@@ -309,7 +309,7 @@ void LPPrintTerm(FILE * Stream,TERM Term,char * SignaturePrefix) {
             }
             break;
         default:
-            sprintf(ErrorMessage,"Term type %s unknown for printing LP",
+            snprintf(ErrorMessage,sizeof(ErrorMessage),"Term type %s unknown for printing LP",
 TermTypeToString(Term->Type));
             CodingError(ErrorMessage);
             break;
@@ -356,7 +356,7 @@ LPConnectiveToString(Formula->FormulaUnion.UnaryFormula.Connective));
         case type_declaration:
             break;
         default:
-            sprintf(ErrorMessage,"Formula type %s unknown for printing LP",
+            snprintf(ErrorMessage,sizeof(ErrorMessage),"Formula type %s unknown for printing LP",
 FormulaTypeToString(Formula->Type));
             CodingError(ErrorMessage);
             break;
@@ -393,7 +393,7 @@ AnnotatedTSTPFormula.FormulaWithVariables->Formula,"S.");
             LPPrintAnnotatedTSTPNode(Stream,AnnotatedFormula,Label);
             break;
         default:
-            sprintf(ErrorMessage,"Syntax type %s unknown for printing LP",
+            snprintf(ErrorMessage,sizeof(ErrorMessage),"Syntax type %s unknown for printing LP",
 SyntaxToString(AnnotatedFormula->Syntax));
             CodingError(ErrorMessage);
             break;

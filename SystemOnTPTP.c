@@ -178,7 +178,7 @@ SZSResultType StringToSZSResult(char * SZSResult) {
         }
     }
 
-    sprintf(ErrorMessage,"String %s not an SZSResultType",SZSResult);
+    snprintf(ErrorMessage,sizeof(ErrorMessage),"String %s not an SZSResultType",SZSResult);
     CodingError(ErrorMessage);
     return(nonszsresult);
 }
@@ -248,7 +248,7 @@ SZSOutputType StringToSZSOutput(char * SZSOutput) {
         }
     }
 
-    sprintf(ErrorMessage,"String %s not an SZSOutputType",SZSOutput);
+    snprintf(ErrorMessage,sizeof(ErrorMessage),"String %s not an SZSOutputType",SZSOutput);
     CodingError(ErrorMessage);
     return(nonszsoutput);
 }
@@ -408,17 +408,17 @@ char * ATPSystem,int TimeLimit,char * X2TSTPFlag,char * OptionalFlags) {
 
 //----First look if user has a TPTP_HOME environment variable
     if ((TPTPHome = getenv("TPTP_HOME")) != NULL) {
-        sprintf(UNIXCommand,"%s/%s %s%d %s %s %d %s %s",TPTPHome,SYSTEM_ON_TPTP,
+        snprintf(UNIXCommand,sizeof(UNIXCommand),"%s/%s %s%d %s %s %d %s %s",TPTPHome,SYSTEM_ON_TPTP,
 QuietnessFlag,QuietnessLevel,OptionalFlags,ATPSystem,TimeLimit,X2TSTPFlag,ProblemFileName);
 //----If not, use the macro from compile time
     } else {
-        sprintf(UNIXCommand,"%s/%s -q%d %s %d %s %s",TPTP_HOME,SYSTEM_ON_TPTP,
+        snprintf(UNIXCommand,sizeof(UNIXCommand),"%s/%s -q%d %s %d %s %s",TPTP_HOME,SYSTEM_ON_TPTP,
               QuietnessLevel,              ATPSystem,TimeLimit,X2TSTPFlag,ProblemFileName);
     }
 //DEBUG printf("RUN: %s\n",UNIXCommand);fflush(stdout);
     if ((SystemPipe = popen(UNIXCommand,"r")) == NULL) {
         perror("Running SystemOnTPTP");
-        sprintf(ErrorMessage,"Could not start %s",UNIXCommand);
+        snprintf(ErrorMessage,sizeof(ErrorMessage),"Could not start %s",UNIXCommand);
         ReportError("OSError",ErrorMessage,0);
     }
     return(SystemPipe);
@@ -471,20 +471,20 @@ char * ATPSystem,int TimeLimit,char * X2TSTPFlag,CURL * CurlHandle) {
     curl_mime_data(MultipartField,"1",CURL_ZERO_TERMINATED);
     MultipartField = curl_mime_addpart(MultipartForm);
     curl_mime_name(MultipartField,"QuietFlag");
-    sprintf(OneParameter,"%s%d",QuietnessFlag,QuietnessLevel);
+    snprintf(OneParameter,sizeof(OneParameter),"%s%d",QuietnessFlag,QuietnessLevel);
     curl_mime_data(MultipartField,OneParameter,CURL_ZERO_TERMINATED);
 
     MultipartField = curl_mime_addpart(MultipartForm);
     curl_mime_name(MultipartField,"SubmitButton");
     curl_mime_data(MultipartField,"RunSelectedSystems",CURL_ZERO_TERMINATED);
     MultipartField = curl_mime_addpart(MultipartForm);
-    sprintf(OneParameter,"System___%s",ATPSystem);
+    snprintf(OneParameter,sizeof(OneParameter),"System___%s",ATPSystem);
     curl_mime_name(MultipartField,OneParameter);
     curl_mime_data(MultipartField,ATPSystem,CURL_ZERO_TERMINATED);
     MultipartField = curl_mime_addpart(MultipartForm);
-    sprintf(OneParameter,"TimeLimit___%s",ATPSystem);
+    snprintf(OneParameter,sizeof(OneParameter),"TimeLimit___%s",ATPSystem);
     curl_mime_name(MultipartField,OneParameter);
-    sprintf(OneParameter,"%d",TimeLimit);
+    snprintf(OneParameter,sizeof(OneParameter),"%d",TimeLimit);
     curl_mime_data(MultipartField,OneParameter,CURL_ZERO_TERMINATED);
 
     MultipartField = curl_mime_addpart(MultipartForm);
@@ -620,11 +620,11 @@ int SystemOnTPTPAvailable(int UseLocalSoT) {
 //----First look if user has a TPTP_HOME environment variable
         if ((TPTPHome = getenv("TPTP_HOME")) != NULL) {
 //DEBUG printf("Using the TPTP_HOME environment variable\n");
-            sprintf(UNIXCommand,"%s/%s",TPTPHome,SYSTEM_ON_TPTP);
+            snprintf(UNIXCommand,sizeof(UNIXCommand),"%s/%s",TPTPHome,SYSTEM_ON_TPTP);
 //----If not, use the macro from compile time
         } else {
 //DEBUG printf("Using the macro\n");
-            sprintf(UNIXCommand,"%s/%s",TPTP_HOME,SYSTEM_ON_TPTP);
+            snprintf(UNIXCommand,sizeof(UNIXCommand),"%s/%s",TPTP_HOME,SYSTEM_ON_TPTP);
         }
 //DEBUG printf("Checking %s\n",UNIXCommand);
         if (access(UNIXCommand,X_OK) == 0) {
@@ -1035,14 +1035,16 @@ const char * ExecuteFormatString,SIGNATURE Signature) {
 conjecture)) {
         return(NULL);
     }
-    if (sprintf(ExecuteCommand,ExecuteFormatString,ProblemFileName) == -1) {
+//----Treat a command that does not fit like one that could not be made
+    if ((size_t)snprintf(ExecuteCommand,sizeof(ExecuteCommand),ExecuteFormatString,
+ProblemFileName) >= sizeof(ExecuteCommand)) {
         RemoveFile(ProblemFileName);
-        sprintf(ErrorMessage,"Cannot make command from %s",ExecuteFormatString);
+        snprintf(ErrorMessage,sizeof(ErrorMessage),"Cannot make command from %s",ExecuteFormatString);
         CodingError(ErrorMessage);
     }
     if ((ProcessHandle = popen(ExecuteCommand,"r")) == NULL) {
         perror(ExecuteCommand);
-        sprintf(ErrorMessage,"Cannot execute %s",ExecuteCommand);
+        snprintf(ErrorMessage,sizeof(ErrorMessage),"Cannot execute %s",ExecuteCommand);
         ReportError("OSError",ErrorMessage,0);
         RemoveFile(ProblemFileName);
         return(NULL);

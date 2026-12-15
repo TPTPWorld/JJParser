@@ -93,7 +93,7 @@ PrintFormatType StringToPrintFormat(char * FormatString) {
     if (!strcmp(FormatString,"smt2")) {
         return(smt2);
     }
-    sprintf(ErrorMessage,"%s is not a known print format",FormatString);
+    snprintf(ErrorMessage,sizeof(ErrorMessage),"%s is not a known print format",FormatString);
     CodingError(ErrorMessage);
 //----Will never get here because CodingError exits
     return(nonprinttype);

@@ -119,6 +119,12 @@ ANNOTATEDFORMULA ParseAnnotatedTSTPFormula(READFILE Stream,SIGNATURE Signature) 
     Context.Variables = NULL;
     Context.Signature = Signature;
 
+//----Initial values only to quieten gcc - every branch below sets them or calls TokenError,
+//----which does not return
+    AnnotatedFormula = NULL;
+    VariablesMustBeQuantifiedAlready = 0;
+    Language = nontype;
+
     if (CheckToken(Stream,lower_word,"tpi")) {
         AcceptToken(Stream,lower_word,"tpi");
         Language = tptp_tpi;

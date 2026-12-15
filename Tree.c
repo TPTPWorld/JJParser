@@ -623,7 +623,7 @@ ROOTBTREE * BTreeOfTreeNodes,SIGNATURE Signature) {
 //DEBUG printf("Making the tree node for %s\n",Name);fflush(stdout);
         if ((PtrToNodeInList = GetNodeFromListByAnnotatedFormulaName(NodesNotInTree,Name)) == 
 NULL) {
-            sprintf(ErrorMessage,"Could not find formula named %s",Name);
+            snprintf(ErrorMessage,sizeof(ErrorMessage),"Could not find formula named %s",Name);
             ReportError("SemanticError",ErrorMessage,0);
             return(NULL);
         }
@@ -697,7 +697,7 @@ ROOTLIST BuildRootList(LISTNODE Head,SIGNATURE Signature) {
         *NextRootList = NewRootNode(NULL);
         if (BuildTree(&NodesNotInTree,RootName,&((*NextRootList)->TheTree),&BTreeOfTreeNodes,
 Signature) == NULL) {
-            sprintf(ErrorMessage,"Could not build tree for root %s",RootName);
+            snprintf(ErrorMessage,sizeof(ErrorMessage),"Could not build tree for root %s",RootName);
             ReportError("InputError",ErrorMessage,0);
             FreeListOfAnnotatedFormulae(&RootAnnotatedFormulae,Signature);
             FreeRootBTree(&BTreeOfTreeNodes,0,Signature);

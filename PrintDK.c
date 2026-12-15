@@ -105,7 +105,7 @@ char * DKConnectiveToString(ConnectiveType Connective) {
             return("zenon.equal");
             break;
         default:
-            sprintf(ErrorMessage,"Connective %s unknown for printing DK",
+            snprintf(ErrorMessage,sizeof(ErrorMessage),"Connective %s unknown for printing DK",
 ConnectiveToString(Connective));
             CodingError(ErrorMessage);
             return(NULL);
@@ -232,7 +232,7 @@ void DKPrintTerm(FILE * Stream,TERM Term) {
             }
             break;
         default:
-            sprintf(ErrorMessage,"Term type %s unknown for printing DK",
+            snprintf(ErrorMessage,sizeof(ErrorMessage),"Term type %s unknown for printing DK",
 TermTypeToString(Term->Type));
             CodingError(ErrorMessage);
             break;
@@ -293,7 +293,7 @@ DKConnectiveToString(Formula->FormulaUnion.UnaryFormula.Connective));
         case type_declaration:
             break;
         default:
-            sprintf(ErrorMessage,"Formula type %s unknown for printing DK",
+            snprintf(ErrorMessage,sizeof(ErrorMessage),"Formula type %s unknown for printing DK",
 FormulaTypeToString(Formula->Type));
             CodingError(ErrorMessage);
             break;
@@ -331,7 +331,7 @@ AnnotatedTSTPFormula.FormulaWithVariables->Formula);
             DKPrintAnnotatedTSTPNode(Stream,AnnotatedFormula,Prefix,Label);
             break;
         default:
-            sprintf(ErrorMessage,"Syntax type %s unknown for printing DK",
+            snprintf(ErrorMessage,sizeof(ErrorMessage),"Syntax type %s unknown for printing DK",
 SyntaxToString(AnnotatedFormula->Syntax));
             CodingError(ErrorMessage);
             break;

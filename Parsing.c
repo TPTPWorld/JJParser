@@ -126,7 +126,7 @@ int MustBeQuantifiedAlready) {
 //----Bail if not quantified
     if (!AllowFreeVariables && MustBeQuantifiedAlready && 
 Quantification == free_variable && FoundVariable == NULL) {
-        sprintf(ErrorMessage,"Unquantified variable %s",VariableName);
+        snprintf(ErrorMessage,sizeof(ErrorMessage),"Unquantified variable %s",VariableName);
         TokenError(Stream,ErrorMessage);
     }
 
@@ -385,7 +385,7 @@ Signature,Variables);
                 FreeFormula(&((*Formula)->FormulaUnion.LetFormula.LetBody),Signature,Variables);
                 break;
             default:
-                sprintf(ErrorMessage,"Formula type %s unknown for freeing",
+                snprintf(ErrorMessage,sizeof(ErrorMessage),"Formula type %s unknown for freeing",
 FormulaTypeToString((*Formula)->Type));
                 CodingError(ErrorMessage);
                 break;
@@ -570,7 +570,7 @@ Context.Signature,0);
 ForceNewVariables);
             break;
         default:
-            sprintf(ErrorMessage,"Unknown term type %s to duplicate",TermTypeToString(Term->Type));
+            snprintf(ErrorMessage,sizeof(ErrorMessage),"Unknown term type %s to duplicate",TermTypeToString(Term->Type));
             CodingError(ErrorMessage);
             break;
     }
@@ -772,7 +772,7 @@ int VariablesMustBeQuantified) {
         if (!CheckToken(Stream,punctuation,"[") && !CheckToken(Stream,punctuation,"(") &&
 (FunctorType == upper_word || FunctorType == distinct_object || FunctorType == number ||
 ((DesiredType == atom_as_term || DesiredType == function) && FunctorType != lower_word))) {
-            sprintf(ErrorMessage,
+            snprintf(ErrorMessage,sizeof(ErrorMessage),
 "Invalid form \"%s\" for a principal symbol, DesiredType is %s, FunctorType is %s\n",
 CurrentToken(Stream)->NameToken,TermTypeToString(DesiredType),TokenTypeToString(FunctorType));
             TokenError(Stream,ErrorMessage);
@@ -1370,7 +1370,7 @@ Original->FormulaUnion.LetFormula.LetDefn,Context,ForceNewVariables);
 Original->FormulaUnion.LetFormula.LetBody,Context,ForceNewVariables);
                 break;
             default:
-                sprintf(ErrorMessage,"Formula type %s unknown for duplication",
+                snprintf(ErrorMessage,sizeof(ErrorMessage),"Formula type %s unknown for duplication",
 FormulaTypeToString(Formula->Type));
                 CodingError(ErrorMessage);
                 break;
@@ -1557,7 +1557,7 @@ ThisConnective == typecolon ? type_declaration : binary;
 //----Make sure the LHS is an atom 
 //DEBUG printf("The symbol %s of type is %s with arity %d\n",GetSymbol(Formula->FormulaUnion.Atom),FormulaTypeToString(Formula->Type),GetArity(Formula->FormulaUnion.Atom));fflush(stdout);
                     if (Formula->Type != atom) {
-                        sprintf(ErrorMessage,"Trying to declare a non-atomic symbol %s",
+                        snprintf(ErrorMessage,sizeof(ErrorMessage),"Trying to declare a non-atomic symbol %s",
 GetSymbol(Formula->FormulaUnion.Atom));
                         TokenError(Stream,ErrorMessage);
                     }
@@ -1595,7 +1595,7 @@ Context.Signature->Types,LHSSymbol,0,Stream)) == NULL) {
 //DEBUG printf("DEBUG Do not have existing type %s\n",GetSymbol(BinaryFormula->FormulaUnion.BinaryFormula.LHS->FormulaUnion.Atom));
                             if (MoveSignatureNode(&(Context.Signature->Predicates),
 &(Context.Signature->Types),LHSSymbol,0,Stream) == NULL) {
-                                sprintf(ErrorMessage,"Could not move %s to types",LHSSymbol);
+                                snprintf(ErrorMessage,sizeof(ErrorMessage),"Could not move %s to types",LHSSymbol);
                                 TokenError(Stream,ErrorMessage);
                                 return(NULL);
                             }
@@ -1615,7 +1615,7 @@ FormulaUnion.Atom->TheSymbol.NonVariable->NumberOfUses == 0) {
 LHSSymbol,LHSSymbolArity,Stream)) != NULL) {
                                 RemoveSignatureNodeFromTree(ToDeletePtr);
                             } else {
-                                sprintf(ErrorMessage,
+                                snprintf(ErrorMessage,sizeof(ErrorMessage),
 "Could not find %s/%d in function or predicates",LHSSymbol,LHSSymbolArity);
                                 CodingError(ErrorMessage);
                                 return(NULL);
@@ -1976,7 +1976,7 @@ ANNOTATEDFORMULA AnnotatedFormula) {
 //DEBUG printf("Have to include %s filtered by %s\n",IncludeFile,IncludeFilter);
     if ((IncludedHead = ParseFileOfFormulae(IncludeFile,Stream->FileName,
 Signature,ExpandIncludes,IncludeFilter)) == NULL) {
-        sprintf(ErrorMessage,"Could not include %s",IncludeFile);
+        snprintf(ErrorMessage,sizeof(ErrorMessage),"Could not include %s",IncludeFile);
         ReportError("InputError",ErrorMessage,0);
     } else {
 //DEBUG printf("===%s===\n",IncludeFile);
@@ -2108,7 +2108,7 @@ AnnotatedFormula);
                 GetName((*Current)->AnnotatedFormula,FormulaName);
 //----If the name is in the list, delete it from the list and move on
                 if (NameInList(FormulaName,IncludedNames)) {
-                    sprintf(ErrorMessage,"Ambiguous include selection - %s",
+                    snprintf(ErrorMessage,sizeof(ErrorMessage),"Ambiguous include selection - %s",
 FormulaName);
                     ReportError("InputError",ErrorMessage,0);
                 } 
@@ -2128,7 +2128,7 @@ FormulaName);
         }
 //----Make sure all have been found
         if (strcmp(NameFilter,"")) {
-            sprintf(ErrorMessage,"Could not find %s",NameFilter);
+            snprintf(ErrorMessage,sizeof(ErrorMessage),"Could not find %s",NameFilter);
             ReportError("InputError",ErrorMessage,0);
         }
     }

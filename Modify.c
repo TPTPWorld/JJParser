@@ -117,7 +117,7 @@ void ShortenSymbolType(SYMBOLNODE Symbols,char ShortChar) {
     GetSignatureSymbolUsageStatistics(Symbols,&NumberOfSymbols,&NumberOfSymbolsArity0,
 &DummyCounter,&MinSymbolArity,&MaxSymbolArity);
     NumberOfDigits = (int)ceil(log10(NumberOfSymbols+1));
-    sprintf(FormatString,"%c%%0%dld",ShortChar,NumberOfDigits);
+    snprintf(FormatString,sizeof(FormatString),"%c%%0%dld",ShortChar,NumberOfDigits);
     ShortenSymbols(Symbols,FormatString,NumberOfDigits+2,&SymbolIndex);
 
 }
@@ -131,20 +131,24 @@ void ShortenSymbolsInSignature(SIGNATURE Signature) {
 //-------------------------------------------------------------------------------------------------
 void AritizeSymbols(SYMBOLNODE Symbols) {
 
-    char * SymbolAndArity;;
+    char * SymbolAndArity;
+    int SymbolAndArityLength;
     int SingleQuoted;
 
     if (Symbols != NULL) {
         if (Symbols->NameSymbol[0] != '$' && Symbols->NameSymbol[0] != '"' &&
 !isdigit(Symbols->NameSymbol[0]) && strcmp(Symbols->NameSymbol,"=")) {
-            SymbolAndArity = (char *)Malloc(strlen(Symbols->NameSymbol) + 5);
             if (Symbols->NameSymbol[0] == '\'') {
                 SingleQuoted = 1;
                 Symbols->NameSymbol[strlen(Symbols->NameSymbol)-1] = '\0';
             } else {
                 SingleQuoted = 0;
             }
-            sprintf(SymbolAndArity,"%s__%02d%s",Symbols->NameSymbol,
+//----Measure first, so an arity of 100 or more still fits
+            SymbolAndArityLength = snprintf(NULL,0,"%s__%02d%s",Symbols->NameSymbol,
+Symbols->Arity,SingleQuoted?"'":"") + 1;
+            SymbolAndArity = (char *)Malloc(SymbolAndArityLength);
+            snprintf(SymbolAndArity,SymbolAndArityLength,"%s__%02d%s",Symbols->NameSymbol,
 Symbols->Arity,SingleQuoted?"'":"");
             Free((void **)&(Symbols->NameSymbol));
             Symbols->NameSymbol = SymbolAndArity;
@@ -244,7 +248,7 @@ AssumptionNumber++) {
 //----Get assumption annotated formula from list
             if ((Assumption = GetAnnotatedFormulaFromListByName(AllFormula,
 AssumptionNames[AssumptionNumber])) == NULL) {
-                sprintf(ErrorMessage,"Missing assumption %s",
+                snprintf(ErrorMessage,sizeof(ErrorMessage),"Missing assumption %s",
 AssumptionNames[0]);
                 ReportError("SemanticError",ErrorMessage,0);
                 return;
@@ -443,7 +447,7 @@ void UniqueifyVariableNames(ANNOTATEDFORMULA AnnotatedFormula) {
     VARIABLENODE VariableNode;
     VARIABLENODE SameNameNode;
     int UniqueIndex;
-    String NewName;
+    SuperString NewName;
     int TransferCount;
 
     if (!LogicalAnnotatedFormula(AnnotatedFormula)) {
@@ -457,7 +461,7 @@ void UniqueifyVariableNames(ANNOTATEDFORMULA AnnotatedFormula) {
         while (SameNameNode != NULL) {
             if (VariableNode->VariableName == SameNameNode->VariableName) {
                 TransferCount = SameNameNode->NumberOfUses;
-                sprintf(NewName,"%s__%d",
+                snprintf(NewName,sizeof(NewName),"%s__%d",
 GetSignatureSymbol(VariableNode->VariableName),UniqueIndex++);
                 IncreaseSymbolUseCount(VariableNode->VariableName,-TransferCount);
                 SameNameNode->VariableName = InsertIntoSignatureList(

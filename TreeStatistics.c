@@ -240,7 +240,7 @@ SIGNATURE Signature,SZSOutputType ClaimedSZSOuput) {
 //DEBUG printf("Found a finite domain\n");
         if (ClaimedSZSOuput != nonszsoutput && !SZSOutputIsA(ClaimedSZSOuput,FMo) && 
 !SZSOutputIsA(FMo,ClaimedSZSOuput)) {
-            sprintf(ErrorMessage,"SZS output says it's a %s, but found a finite domain model",
+            snprintf(ErrorMessage,sizeof(ErrorMessage),"SZS output says it's a %s, but found a finite domain model",
 SZSOutputToUserString(ClaimedSZSOuput));
             ReportError(NULL,ErrorMessage,0);
         }
@@ -253,7 +253,7 @@ SZSOutputToUserString(ClaimedSZSOuput));
 //DEBUG printf("Rootlist is a refutation\n");
             if (ClaimedSZSOuput != nonszsoutput && !SZSOutputIsA(ClaimedSZSOuput,Ref) && 
 !SZSOutputIsA(Ref,ClaimedSZSOuput)) {
-                sprintf(ErrorMessage,"SZS output says it's a %s, but found a refutation",
+                snprintf(ErrorMessage,sizeof(ErrorMessage),"SZS output says it's a %s, but found a refutation",
 SZSOutputToUserString(ClaimedSZSOuput));
                 ReportError(NULL,ErrorMessage,0);
             }
@@ -263,7 +263,7 @@ SZSOutputToUserString(ClaimedSZSOuput));
 //DEBUG printf("Rootlist not a refutation\n");
             if (ClaimedSZSOuput != nonszsoutput && !SZSOutputIsA(ClaimedSZSOuput,Der) && 
 !SZSOutputIsA(Der,ClaimedSZSOuput)) {
-                sprintf(ErrorMessage,"SZS output says it's a %s, but found a derivation",
+                snprintf(ErrorMessage,sizeof(ErrorMessage),"SZS output says it's a %s, but found a derivation",
 SZSOutputToUserString(ClaimedSZSOuput));
                 ReportError(NULL,ErrorMessage,0);
             }

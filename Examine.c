@@ -67,7 +67,7 @@ char * GetSymbol(TERM Term) {
 //----If not an atom formula, something is wrong
         __attribute__((fallthrough));
         default:
-            sprintf(ErrorMessage,"Invalid term type %s to get symbol\n",
+            snprintf(ErrorMessage,sizeof(ErrorMessage),"Invalid term type %s to get symbol\n",
 TermTypeToString(Term->Type));
             CodingError(ErrorMessage);
             break;
@@ -108,7 +108,7 @@ int GetArity(TERM Term) {
             break;
         case formula:
         default:
-            sprintf(ErrorMessage,"Invalid term type %s to get arity\n",
+            snprintf(ErrorMessage,sizeof(ErrorMessage),"Invalid term type %s to get arity\n",
 TermTypeToString(Term->Type));
             CodingError(ErrorMessage);
             break;
@@ -331,7 +331,7 @@ Side->FormulaUnion.BinaryFormula.Connective == maparrow) {
 TypeFormula->FormulaUnion.QuantifiedFormula.Formula));
             break;
         default:
-            sprintf(ErrorMessage,"Unknown type %s for getting arity from type",
+            snprintf(ErrorMessage,sizeof(ErrorMessage),"Unknown type %s for getting arity from type",
 FormulaTypeToString(TypeFormula->Type));
             CodingError(ErrorMessage);
             return(0);
@@ -487,7 +487,7 @@ int IsMathPredicate(char * Symbol,int Arity) {
     SuperString LookFor;
     int Index;
 
-    sprintf(LookFor,"%s/%d",Symbol,Arity);
+    snprintf(LookFor,sizeof(LookFor),"%s/%d",Symbol,Arity);
     for (Index=0; Index < sizeof(MathPredicates)/sizeof(char*);Index++) {
         if (!strcmp(LookFor,MathPredicates[Index])) {
             return(1);
@@ -521,7 +521,7 @@ int IsMathFunctor(char * Symbol,int Arity) {
     SuperString LookFor;
     int Index;
 
-    sprintf(LookFor,"%s/%d",Symbol,Arity);
+    snprintf(LookFor,sizeof(LookFor),"%s/%d",Symbol,Arity);
     for (Index=0; Index < sizeof(MathFunctors)/sizeof(char*);Index++) {
         if (!strcmp(LookFor,MathFunctors[Index])) {
             return(1);
@@ -847,7 +847,7 @@ int CountVariableUsageInTerm(TERM Term,VARIABLENODE Variable) {
 &LocalQuantifiedUsage));
             break;
         default:
-            sprintf(ErrorMessage,"Bad term type %s for counting variable occurrences",
+            snprintf(ErrorMessage,sizeof(ErrorMessage),"Bad term type %s for counting variable occurrences",
 TermTypeToString(Term->Type));
             CodingError(ErrorMessage);
             return(0);
@@ -990,7 +990,7 @@ Searcher->Arity != Arity)) {
 
     strcpy(SymbolUsage,"");
     while (Head != NULL) {
-        sprintf(NextTriple,"%s/%d/%d\n",Head->NameSymbol,Head->Arity,
+        snprintf(NextTriple,sizeof(NextTriple),"%s/%d/%d\n",Head->NameSymbol,Head->Arity,
 Head->NumberOfUses);
         strcat(SymbolUsage,NextTriple);
         Searcher = Head;
@@ -1027,14 +1027,14 @@ int * VariableCollectorLength,char ** TypeCollector,int * TypeCollectorLength) {
 
     switch (Term->Type) {
         case connective:
-            sprintf(TermData,"%s/0/1\n",GetSymbol(Term));
+            snprintf(TermData,sizeof(TermData),"%s/0/1\n",GetSymbol(Term));
             ExtendString(PredicateCollector,TermData,PredicateCollectorLength);
             break;
         case atom_as_term:
         case function:
 //TODO
             if (strcmp(GetSymbol(Term),"()")) {
-                sprintf(TermData,"%s/%d/1\n",GetSymbol(Term),GetArity(Term));
+                snprintf(TermData,sizeof(TermData),"%s/%d/1\n",GetSymbol(Term),GetArity(Term));
                 if (Term->Type == atom_as_term) {
                     ExtendString(PredicateCollector,TermData,PredicateCollectorLength);
                 } else {
@@ -1048,11 +1048,11 @@ VariableCollectorLength,TypeCollector,TypeCollectorLength);
 //DEBUG printf("predfun:\nP:%sF:%sV:%sT:%s\n",*PredicateCollector,*FunctorCollector,*VariableCollector,*TypeCollector);
             break;
         case a_type:
-            sprintf(TermData,"%s/0/1\n",GetSymbol(Term));
+            snprintf(TermData,sizeof(TermData),"%s/0/1\n",GetSymbol(Term));
             ExtendString(TypeCollector,TermData,TypeCollectorLength);
             break;
         case variable:
-            sprintf(TermData,"%s/0/1\n",GetSymbol(Term));
+            snprintf(TermData,sizeof(TermData),"%s/0/1\n",GetSymbol(Term));
             ExtendString(VariableCollector,TermData,VariableCollectorLength);
 //DEBUG printf("var:\nP:%sF:%sV:%sT:%s\n",*PredicateCollector,*FunctorCollector,*VariableCollector,*TypeCollector);
             break;
@@ -1063,7 +1063,7 @@ VariableCollectorLength,TypeCollector,TypeCollectorLength);
             break;
 //DEBUG printf("termform:\nP:%sF:%sV:%sT:%s\n",*PredicateCollector,*FunctorCollector,*VariableCollector,TypeCollector);
         default:
-            sprintf(ErrorMessage,"Unknown term type %s for collecting symbols",
+            snprintf(ErrorMessage,sizeof(ErrorMessage),"Unknown term type %s for collecting symbols",
 TermTypeToString(Term->Type));
             CodingError(ErrorMessage);
             break;
@@ -1236,7 +1236,7 @@ PredicateCollectorLength,FunctorCollector,FunctorCollectorLength,VariableCollect
 VariableCollectorLength,TypeCollector,TypeCollectorLength);
             break;
         default:
-            sprintf(ErrorMessage,"Invalid formula type %s for counting atoms",
+            snprintf(ErrorMessage,sizeof(ErrorMessage),"Invalid formula type %s for counting atoms",
 FormulaTypeToString(Formula->Type));
             CodingError(ErrorMessage);
             break;
@@ -1459,7 +1459,7 @@ NULL) {
             Free((void **)&LiteralSymbols);
             break;
         default:
-            sprintf(ErrorMessage,"Cannot collect clause statistics for a %s",
+            snprintf(ErrorMessage,sizeof(ErrorMessage),"Cannot collect clause statistics for a %s",
 FormulaTypeToString(DisjunctionOrLiteral->Type));
             CodingError(ErrorMessage);
             break;
@@ -1555,7 +1555,7 @@ CountFormulaLiteralsOfPolarity(DisjunctionOrLiteral->FormulaUnion.BinaryFormula.
             }
             break;
         default:
-            sprintf(ErrorMessage,"Cannot collect clause polarity for a %s",
+            snprintf(ErrorMessage,sizeof(ErrorMessage),"Cannot collect clause polarity for a %s",
 FormulaTypeToString(DisjunctionOrLiteral->Type));
             CodingError(ErrorMessage);
             return(0);
@@ -1583,7 +1583,7 @@ int GetSymbolUses(SIGNATURE Signature,TermType Type,char * Name,int Arity) {
             List = Signature->Variables;
             break;
         default:
-            sprintf(ErrorMessage,"Unknown type %s for GetSymbolUses",TermTypeToString(Type));
+            snprintf(ErrorMessage,sizeof(ErrorMessage),"Unknown type %s for GetSymbolUses",TermTypeToString(Type));
             CodingError(ErrorMessage);
             return(0);
             break;
@@ -1798,7 +1798,7 @@ CountNestedFormulae(Signature,Formula->FormulaUnion.ConditionalFormula.FormulaIf
 Formula->FormulaUnion.LetFormula.LetBody,NestedYet));
             break;
         default:
-            sprintf(ErrorMessage,"Invalid formula type %s for counting nested formulae",
+            snprintf(ErrorMessage,sizeof(ErrorMessage),"Invalid formula type %s for counting nested formulae",
 FormulaTypeToString(Formula->Type));
             CodingError(ErrorMessage);
             return(0);
@@ -1916,7 +1916,7 @@ CountVariablesInFormulaByType(Formula->FormulaUnion.ConditionalFormula.FormulaIf
             return(CountVariablesInFormulaByType(Formula->FormulaUnion.LetFormula.LetBody,Type));
             break;
         default:
-            sprintf(ErrorMessage,"Invalid formula type %s for counting atoms",
+            snprintf(ErrorMessage,sizeof(ErrorMessage),"Invalid formula type %s for counting atoms",
 FormulaTypeToString(Formula->Type));
             CodingError(ErrorMessage);
             return(0);
@@ -1969,7 +1969,7 @@ CountFormulaTuples(Formula->FormulaUnion.ConditionalFormula.FormulaIfFalse));
             return(CountFormulaTuples(Formula->FormulaUnion.LetFormula.LetBody));
             break;
         default:
-            sprintf(ErrorMessage,"Invalid formula type %s for counting atoms",
+            snprintf(ErrorMessage,sizeof(ErrorMessage),"Invalid formula type %s for counting atoms",
 FormulaTypeToString(Formula->Type));
             CodingError(ErrorMessage);
             break;
@@ -2045,7 +2045,7 @@ CountFormulaTerms(Formula->FormulaUnion.ConditionalFormula.FormulaIfFalse));
             return(CountFormulaTerms(Formula->FormulaUnion.LetFormula.LetBody));
             break;
         default:
-            sprintf(ErrorMessage,"Invalid formula type %s for counting terms",
+            snprintf(ErrorMessage,sizeof(ErrorMessage),"Invalid formula type %s for counting terms",
 FormulaTypeToString(Formula->Type));
             CodingError(ErrorMessage);
             break;
@@ -2209,7 +2209,7 @@ CountFormulaAtomsByPredicate(Signature,Formula->FormulaUnion.LetFormula.LetBody,
             return(Count);
             break;
         default:
-            sprintf(ErrorMessage,"Invalid formula type %s for counting atoms",
+            snprintf(ErrorMessage,sizeof(ErrorMessage),"Invalid formula type %s for counting atoms",
 FormulaTypeToString(Formula->Type));
             CodingError(ErrorMessage);
             return(0);
@@ -2335,7 +2335,7 @@ void CountTheConnective(ConnectiveType Connective,ConnectiveStatisticsType * Con
 //DEBUG printf("Found a short applied %s counts are %d %d\n",ConnectiveToString(Connective),ConnectiveStatistics->NumberOfNTFConnectives,ConnectiveStatistics->NumberOfConnectives);
             break;
         default:
-            sprintf(ErrorMessage,"Unknown connective %s in counting",
+            snprintf(ErrorMessage,sizeof(ErrorMessage),"Unknown connective %s in counting",
 ConnectiveToString(Connective));
             CodingError(ErrorMessage);
             break;
@@ -2498,7 +2498,7 @@ Formula->FormulaUnion.UnaryFormula.Formula);
                 case description:
                     break;
                 default:
-                    sprintf(ErrorMessage,"Unknown unary connective %s in counting",
+                    snprintf(ErrorMessage,sizeof(ErrorMessage),"Unknown unary connective %s in counting",
 ConnectiveToString(Formula->FormulaUnion.UnaryFormula.Connective));
                     CodingError(ErrorMessage);
                     break;
@@ -2547,7 +2547,7 @@ Formula->FormulaUnion.ConditionalFormula.FormulaIfFalse);
 Formula->FormulaUnion.LetFormula.LetBody);
             break;
         default:
-            sprintf(ErrorMessage,"Invalid formula type %s for counting connectives",
+            snprintf(ErrorMessage,sizeof(ErrorMessage),"Invalid formula type %s for counting connectives",
 FormulaTypeToString(Formula->Type));
             CodingError(ErrorMessage);
             break;
@@ -2713,7 +2713,7 @@ MaxFormulaTermDepth(Formula->FormulaUnion.ConditionalFormula.FormulaIfFalse)));
             return(MaxFormulaTermDepth(Formula->FormulaUnion.LetFormula.LetBody));
             break;
         default:
-            sprintf(ErrorMessage,"Invalid formula type %s for max term depth",
+            snprintf(ErrorMessage,sizeof(ErrorMessage),"Invalid formula type %s for max term depth",
 FormulaTypeToString(Formula->Type));
             CodingError(ErrorMessage);
             return(0);
@@ -2814,7 +2814,7 @@ SumFormulaTermDepth(Formula->FormulaUnion.ConditionalFormula.FormulaIfFalse));
             return(SumFormulaTermDepth(Formula->FormulaUnion.LetFormula.LetBody));
             break;
         default:
-            sprintf(ErrorMessage,"Invalid formula type %s for sum formula term depth",
+            snprintf(ErrorMessage,sizeof(ErrorMessage),"Invalid formula type %s for sum formula term depth",
 FormulaTypeToString(Formula->Type));
             CodingError(ErrorMessage);
             return(0);

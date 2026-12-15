@@ -512,7 +512,7 @@ Statistics.FormulaStatistics.NumberOfTypeFormulae));
 //----Equations counts use of = in any setting, binary connective or partial application
     if (Statistics.ConnectiveStatistics.NumberOfEqualitySymbols != 
 Statistics.FormulaStatistics.NumberOfEqualityAtoms) {
-        sprintf(ErrorMessage,"Equality symbols %d not the same as equality atoms %d\n",
+        snprintf(ErrorMessage,sizeof(ErrorMessage),"Equality symbols %d not the same as equality atoms %d\n",
 Statistics.ConnectiveStatistics.NumberOfEqualitySymbols,
 Statistics.FormulaStatistics.NumberOfEqualityAtoms);
 //DEBUG printf("PROGRESS WARNING: %s",ErrorMessage);
