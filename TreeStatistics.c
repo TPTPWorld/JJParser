@@ -60,6 +60,10 @@ int GetTreeDepth(TREENODE Tree) {
     int Depth;
     int index;
 
+//----Visited holds depth+1 once known, so shared subtrees are done once
+    if (Tree->Visited > 0) {
+        return(Tree->Visited - 1);
+    }
     Depth = 0;
     if (Tree->NumberOfParents > 0) {
         for (index = 0;index < Tree->NumberOfParents;index++) {
@@ -67,6 +71,7 @@ int GetTreeDepth(TREENODE Tree) {
         }
         Depth++;
     }
+    Tree->Visited = Depth + 1;
     return(Depth);
 }
 //-------------------------------------------------------------------------------------------------
@@ -136,6 +141,11 @@ SIGNATURE Signature) {
     while (MovingHead != NULL) {
         Statistics.ForestDepth = MaximumOfInt(Statistics.ForestDepth,GetTreeDepth(
 MovingHead->TheTree));
+        MovingHead = MovingHead->Next;
+    }
+    ResetRootListVisited(Head);
+    MovingHead = Head;
+    while (MovingHead != NULL) {
         Statistics.ForestLeaves += NewLeavesInTree(MovingHead->TheTree);
         MovingHead = MovingHead->Next;
     }
