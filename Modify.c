@@ -241,7 +241,7 @@ SIGNATURE Signature) {
 //----Get assumptions' names
         FormulaAssumptions = ExtractAssumptionsList(FormulaAssumptionsTerm);
 //DEBUG printf("FormulaAssumptions are %s\n",FormulaAssumptions);
-        NumberOfAssumptions = Tokenize(FormulaAssumptions,AssumptionNames,",");
+        NumberOfAssumptions = Tokenize(FormulaAssumptions,&AssumptionNames,",");
 //DEBUG printf("NumberOfAssumptions is %d\n",NumberOfAssumptions);
         for (AssumptionNumber=0;AssumptionNumber < NumberOfAssumptions;
 AssumptionNumber++) {
@@ -251,6 +251,7 @@ AssumptionNames[AssumptionNumber])) == NULL) {
                 snprintf(ErrorMessage,sizeof(ErrorMessage),"Missing assumption %s",
 AssumptionNames[0]);
                 ReportError("SemanticError",ErrorMessage,0);
+                FreeStringParts(&AssumptionNames);
                 return;
             }
 //DEBUG printf("The assumption %s is\n",AssumptionNames[AssumptionNumber]);
@@ -285,6 +286,7 @@ ParentNames);
         }
 
 //----Free memory
+        FreeStringParts(&AssumptionNames);
         if (FormulaAssumptions != NULL) {
             Free((void **)&FormulaAssumptions);
         }
@@ -300,7 +302,7 @@ AnnotatedTSTPFormula.Source->Arguments[1],Signature,"assumptions",1,0);
 &DischargedNamesList);
     if (AllDischargedNames != NULL) {
 //----Get the list of discharge name
-        NumberOfDischarges = Tokenize(AllDischargedNames,DischargeNames,",");
+        NumberOfDischarges = Tokenize(AllDischargedNames,&DischargeNames,",");
         for (DischargeNumber=0;DischargeNumber < NumberOfDischarges;
 DischargeNumber++) {
             if (NameInList(DischargeNames[DischargeNumber],ParentNames)) {
@@ -312,6 +314,7 @@ ParentNames);
             RemoveNamedTermFromList(DischargeNames[DischargeNumber],DischargedNamesList,-1,
 Signature);
         }
+        FreeStringParts(&DischargeNames);
         if (AllDischargedNames != NULL) {
             Free((void **)&AllDischargedNames);
         }

@@ -194,7 +194,7 @@ int UniquelyNamed(LISTNODE Head,String GuiltyFormulaName) {
 
     AllNames = (char *)Malloc(sizeof(String));
     GetAllNames(Head,&AllNames);
-    NumberOfNames = Tokenize(AllNames,Names,"\n");
+    NumberOfNames = Tokenize(AllNames,&Names,"\n");
     OKSoFar = 1;
 
     for (Original = 0;OKSoFar && Original < NumberOfNames;Original++) {
@@ -205,6 +205,7 @@ int UniquelyNamed(LISTNODE Head,String GuiltyFormulaName) {
             }
         }
     }
+    FreeStringParts(&Names);
     Free((void **)&AllNames);
 
     return(OKSoFar);

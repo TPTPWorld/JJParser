@@ -210,27 +210,47 @@ int RemoveNameFromList(char * Name,char * List) {
     }
 }
 //-------------------------------------------------------------------------------------------------
-int Tokenize(char * BigString,StringParts SmallParts,char * Delimiters) {
+//----Splits BigString (modified in place) into *SmallParts, which is allocated here, enlarged as
+//----needed, and NULL-terminated. Any value passed in *SmallParts is ignored. The caller must
+//----FreeStringParts(SmallParts) when done, also when BigString is NULL or there are no parts.
+int Tokenize(char * BigString,StringParts * SmallParts,char * Delimiters) {
 
     int NumberOfParts;
+    int AllocatedParts;
+    char * Part;
 
+    AllocatedParts = INITIAL_STRING_PARTS;
+    *SmallParts = (StringParts)Malloc(AllocatedParts * sizeof(char *));
+    NumberOfParts = 0;
+    (*SmallParts)[NumberOfParts] = NULL;
     if (BigString == NULL) {
         return(0);
     }
 
 //DEBUG printf("About to tokenize ==%s==\n",BigString);
-    NumberOfParts = 0;
-    SmallParts[NumberOfParts] = strtok(BigString,Delimiters);
-    while (SmallParts[NumberOfParts] != NULL) {
-//DEBUG printf("part is ==%s==\n",SmallParts[NumberOfParts]);
-        NumberOfParts++;
-        if (NumberOfParts == MAX_STRING_PARTS) {
-            CodingError("Ran out of string parts");
+    Part = strtok(BigString,Delimiters);
+    while (Part != NULL) {
+//DEBUG printf("part is ==%s==\n",Part);
+//----Keep room for this part and the NULL terminator
+        if (NumberOfParts + 1 >= AllocatedParts) {
+            AllocatedParts *= 2;
+            *SmallParts = (StringParts)Realloc((void *)*SmallParts,
+AllocatedParts * sizeof(char *));
         }
-        SmallParts[NumberOfParts] = strtok(NULL,Delimiters);
+        (*SmallParts)[NumberOfParts++] = Part;
+        Part = strtok(NULL,Delimiters);
     }
+    (*SmallParts)[NumberOfParts] = NULL;
 
     return(NumberOfParts);
+}
+//-------------------------------------------------------------------------------------------------
+//----Frees the array made by Tokenize, not the strings it points into
+void FreeStringParts(StringParts * Parts) {
+
+    if (*Parts != NULL) {
+        Free((void **)Parts);
+    }
 }
 //-------------------------------------------------------------------------------------------------
 int UniquifyStringParts(StringParts Parts) {

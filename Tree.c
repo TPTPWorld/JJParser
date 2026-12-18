@@ -359,7 +359,7 @@ GetName((*Remover)->AnnotatedFormula,ParentName))) {
 //----Remove all parents - they are not roots
 //DEBUG printf("remove parents of %s\n",GetName(Head->AnnotatedFormula,NULL));
             AllParentNames = GetParentNames(Head->AnnotatedFormula,0,NULL);
-            NumberOfParents = Tokenize(AllParentNames,ParentNames,"\n");
+            NumberOfParents = Tokenize(AllParentNames,&ParentNames,"\n");
             for (ParentNumber = 0;ParentNumber < NumberOfParents;ParentNumber++) {
 //DEBUG printf("    remove parent %s\n",ParentNames[ParentNumber]);
 //----Check if not already removed
@@ -380,6 +380,7 @@ GetName((*Remover)->AnnotatedFormula,ParentName))) {
                     }
                 }
             }
+            FreeStringParts(&ParentNames);
             Free((void **)&AllParentNames);
         } 
         Head = Head->Next;
@@ -638,7 +639,7 @@ NULL) {
         if (DerivedAnnotatedFormula((*TheTree)->AnnotatedFormula)) {
             AllParentNames = GetNodeParentNames((*TheTree)->AnnotatedFormula,0,NULL);
 //DEBUG printf("Parents are %s\n",AllParentNames);fflush(stdout);
-            if (((*TheTree)->NumberOfParents = Tokenize(AllParentNames,ParentNames,"\n")) == 0) {
+            if (((*TheTree)->NumberOfParents = Tokenize(AllParentNames,&ParentNames,"\n")) == 0) {
 //DEBUG printf("There are no parents - must be a tautology\n");fflush(stdout);
 //----Derived but no parents - for tautologies which are inferred from nothing
             } else {
@@ -650,12 +651,14 @@ NULL) {
                     if (BuildTree(NodesNotInTree,ParentNames[ParentIndex],
 &((*TheTree)->Parents[ParentIndex]),BTreeOfTreeNodes,Signature) == NULL) {
 //DEBUG printf("ERROR: Could not build parent trees\n");fflush(stdout);
+                        FreeStringParts(&ParentNames);
                         return(NULL);
                     } else {
 //DEBUG printf("Built parent tree for %s\n",ParentNames[ParentIndex]);fflush(stdout);
                     }
                 }
             }
+            FreeStringParts(&ParentNames);
             Free((void **)&AllParentNames);
         } else {
 //DEBUG printf("It is not derived\n");

@@ -4,13 +4,15 @@
 #define STRINGLENGTH 1024
 #define SUPERSTRINGLENGTH 40960
 #define SUPERSUPERSTRINGLENGTH 1048576
-// #define MAX_STRING_PARTS 262144
-#define MAX_STRING_PARTS 40960
+//----Initial size of a StringParts array. Tokenize enlarges it as needed.
+#define INITIAL_STRING_PARTS 64
 
 typedef char String[STRINGLENGTH];
 typedef char SuperString[SUPERSTRINGLENGTH];
 typedef char SuperSuperString[SUPERSUPERSTRINGLENGTH];
-typedef char * StringParts[MAX_STRING_PARTS];
+//----A NULL-terminated array of pointers into a tokenized string. Made by Tokenize, freed by 
+//----FreeStringParts.
+typedef char ** StringParts;
 //-------------------------------------------------------------------------------------------------
 int GetSZSStatusReporting(void);
 void SetSZSStatusReporting(int UseSZSStatusReporting);
@@ -35,7 +37,8 @@ void SeedRand(int Seed);
 long RandomInRange(long Lowest,long Highest,int Seed);
 int NameInList(char * Name,char * List);
 int RemoveNameFromList(char * Name,char * List);
-int Tokenize(char * BigString,StringParts SmallParts,char * Delimiters);
+int Tokenize(char * BigString,StringParts * SmallParts,char * Delimiters);
+void FreeStringParts(StringParts * Parts);
 int UniquifyStringParts(StringParts Parts);
 
 void PrintTimeStamp(char * Message);
