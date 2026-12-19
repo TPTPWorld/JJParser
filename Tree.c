@@ -598,13 +598,108 @@ LookingForThis) {
     return(NULL);
 }
 //-------------------------------------------------------------------------------------------------
+//----Hash of a formula name. The binary trees of names are ordered by this hash first, so that
+//----names that arrive in order (c_0_1, c_0_2, ...) do not make them degenerate into lists.
+static unsigned long NameHash(char * Name) {
+
+    unsigned long Hash;
+
+    Hash = 14695981039346656037UL;
+    while (*Name != '\0') {
+        Hash ^= (unsigned char)*Name;
+        Hash *= 1099511628211UL;
+        Name++;
+    }
+    return(Hash);
+}
+//-------------------------------------------------------------------------------------------------
+static int CompareScrambledNames(unsigned long Hash1,char * Name1,unsigned long Hash2,
+char * Name2) {
+
+    if (Hash1 < Hash2) {
+        return(-1);
+    } else if (Hash1 > Hash2) {
+        return(1);
+    } else {
+        return(strcmp(Name1,Name2));
+    }
+}
+//-------------------------------------------------------------------------------------------------
+//----Index by name of the formulae not yet in the tree, so BuildTree need not search the list
+typedef struct NameIndexTag {
+    char * Name;
+    unsigned long Hash;
+    LISTNODE Node;
+    struct NameIndexTag * Before;
+    struct NameIndexTag * After;
+} NameIndexType;
+//-------------------------------------------------------------------------------------------------
+//----Entries is allocated here and must be freed by the caller. Only the first of formulae with
+//----the same name is indexed, as the list search found the first.
+static NameIndexType * BuildNameIndex(LISTNODE Head,NameIndexType ** Entries) {
+
+    LISTNODE Target;
+    int NumberOfNodes;
+    int NumberUsed;
+    NameIndexType * Root;
+    NameIndexType ** Link;
+    NameIndexType * Entry;
+    int Comparison;
+
+    NumberOfNodes = 0;
+    for (Target = Head; Target != NULL; Target = Target->Next) {
+        NumberOfNodes++;
+    }
+    *Entries = (NameIndexType *)Malloc((NumberOfNodes > 0 ? NumberOfNodes : 1) * 
+sizeof(NameIndexType));
+    Root = NULL;
+    NumberUsed = 0;
+    for (Target = Head; Target != NULL; Target = Target->Next) {
+        if (ReallyAnAnnotatedFormula(Target->AnnotatedFormula)) {
+            Entry = &((*Entries)[NumberUsed]);
+            Entry->Name = GetName(Target->AnnotatedFormula,NULL);
+            Entry->Hash = NameHash(Entry->Name);
+            Entry->Node = Target;
+            Entry->Before = NULL;
+            Entry->After = NULL;
+            Link = &Root;
+            Comparison = 1;
+            while (*Link != NULL && (Comparison = CompareScrambledNames(Entry->Hash,Entry->Name,
+(*Link)->Hash,(*Link)->Name)) != 0) {
+                Link = Comparison < 0 ? &((*Link)->Before) : &((*Link)->After);
+            }
+            if (*Link == NULL) {
+                *Link = Entry;
+                NumberUsed++;
+            }
+        }
+    }
+    return(Root);
+}
+//-------------------------------------------------------------------------------------------------
+static LISTNODE GetNodeFromNameIndex(NameIndexType * Root,char * Name) {
+
+    unsigned long Hash;
+    int Comparison;
+
+    Hash = NameHash(Name);
+    while (Root != NULL) {
+        if ((Comparison = CompareScrambledNames(Hash,Name,Root->Hash,Root->Name)) == 0) {
+            return(Root->Node);
+        }
+        Root = Comparison < 0 ? Root->Before : Root->After;
+    }
+    return(NULL);
+}
+//-------------------------------------------------------------------------------------------------
 //----Using a reference parameter rather than returning so that the linking is done immediately to 
 //----allow search what we have done already.
-TREENODE BuildTree(LISTNODE * NodesNotInTree,char * Name,TREENODE * TheTree,
+//----Formulae taken from the list are marked Visited, and removed by the caller at the end.
+static TREENODE BuildTree(NameIndexType * NameIndex,char * Name,TREENODE * TheTree,
 ROOTBTREE * BTreeOfTreeNodes,SIGNATURE Signature) {
 
     ROOTBTREE * InTree;
-    LISTNODE * PtrToNodeInList;
+    LISTNODE NodeInList;
     char * AllParentNames;
     StringParts ParentNames;
     int ParentIndex;
@@ -622,18 +717,17 @@ ROOTBTREE * BTreeOfTreeNodes,SIGNATURE Signature) {
 //----Make new tree node
     } else {
 //DEBUG printf("Making the tree node for %s\n",Name);fflush(stdout);
-        if ((PtrToNodeInList = GetNodeFromListByAnnotatedFormulaName(NodesNotInTree,Name)) == 
-NULL) {
+        if ((NodeInList = GetNodeFromNameIndex(NameIndex,Name)) == NULL || NodeInList->Visited) {
             snprintf(ErrorMessage,sizeof(ErrorMessage),"Could not find formula named %s",Name);
             ReportError("SemanticError",ErrorMessage,0);
             return(NULL);
         }
-        (*TheTree) = NewTreeNode((*PtrToNodeInList)->AnnotatedFormula);
+        (*TheTree) = NewTreeNode(NodeInList->AnnotatedFormula);
 
 //----Add to binary tree
         AddRootBTreeNode(BTreeOfTreeNodes,*TheTree);
-//----Remove from nodes not in tree
-        FreeAListNode(PtrToNodeInList,Signature);
+//----Mark as no longer in the nodes not in tree
+        NodeInList->Visited = 1;
 
 //----Do parents if derived 
         if (DerivedAnnotatedFormula((*TheTree)->AnnotatedFormula)) {
@@ -648,7 +742,7 @@ NULL) {
 //DEBUG printf("Loop for parents\n");fflush(stdout);
                 for (ParentIndex = 0;ParentIndex < (*TheTree)->NumberOfParents;ParentIndex++) {
 //DEBUG printf("Dealing with parent %s\n",ParentNames[ParentIndex]);fflush(stdout);
-                    if (BuildTree(NodesNotInTree,ParentNames[ParentIndex],
+                    if (BuildTree(NameIndex,ParentNames[ParentIndex],
 &((*TheTree)->Parents[ParentIndex]),BTreeOfTreeNodes,Signature) == NULL) {
 //DEBUG printf("ERROR: Could not build parent trees\n");fflush(stdout);
                         FreeStringParts(&ParentNames);
@@ -670,6 +764,9 @@ NULL) {
 ROOTLIST BuildRootList(LISTNODE Head,SIGNATURE Signature) {
 
     LISTNODE NodesNotInTree;
+    LISTNODE * Remover;
+    NameIndexType * NameIndex;
+    NameIndexType * NameIndexEntries;
     ROOTBTREE BTreeOfTreeNodes;
     ROOTLIST RootListHead;
     ROOTLIST * NextRootList;
@@ -687,6 +784,8 @@ ROOTLIST BuildRootList(LISTNODE Head,SIGNATURE Signature) {
 
 //----List of nodes not yet in tree
     NodesNotInTree = DuplicateListOfNodes(Head,0);
+    ResetListVisited(NodesNotInTree);
+    NameIndex = BuildNameIndex(NodesNotInTree,&NameIndexEntries);
 //DEBUG PrintListOfAnnotatedTSTPNodes(stdout,Signature,NodesNotInTree,tptp,1);fflush(stdout);
 //----Keep a pointer to last link field in the list of tree roots
     NextRootList = &RootListHead;
@@ -698,10 +797,11 @@ ROOTLIST BuildRootList(LISTNODE Head,SIGNATURE Signature) {
         GetName(RootAnnotatedFormulaNode->AnnotatedFormula,RootName);
 //DEBUG printf("Doing root %s\n",RootName);fflush(stdout);
         *NextRootList = NewRootNode(NULL);
-        if (BuildTree(&NodesNotInTree,RootName,&((*NextRootList)->TheTree),&BTreeOfTreeNodes,
+        if (BuildTree(NameIndex,RootName,&((*NextRootList)->TheTree),&BTreeOfTreeNodes,
 Signature) == NULL) {
             snprintf(ErrorMessage,sizeof(ErrorMessage),"Could not build tree for root %s",RootName);
             ReportError("InputError",ErrorMessage,0);
+            Free((void **)&NameIndexEntries);
             FreeListOfAnnotatedFormulae(&RootAnnotatedFormulae,Signature);
             FreeRootBTree(&BTreeOfTreeNodes,0,Signature);
             FreeRootList(&RootListHead,1,Signature);
@@ -718,6 +818,16 @@ Signature) == NULL) {
     FreeListOfAnnotatedFormulae(&RootAnnotatedFormulae,Signature);
 //----Free binary tree
     FreeRootBTree(&BTreeOfTreeNodes,0,Signature);
+//----Remove the nodes that went into the tree, and free the index
+    Free((void **)&NameIndexEntries);
+    Remover = &NodesNotInTree;
+    while (*Remover != NULL) {
+        if ((*Remover)->Visited) {
+            FreeAListNode(Remover,Signature);
+        } else {
+            Remover = &((*Remover)->Next);
+        }
+    }
 //----Should be none left not in tree, except type and logic - delete them first
 //DEBUG printf("NodesNotInTree is %s\n",NodesNotInTree == NULL ? "null" : "not null");fflush(stdout);
     while (NodesNotInTree != NULL &&
@@ -843,52 +953,56 @@ LISTNODE ListRootListAnnotatedNodesInPostOrder(ROOTLIST RootListHead) {
 //----All the code below here is for binary trees of tree nodes
 //-------------------------------------------------------------------------------------------------
 //----Search in binary root tree by annotated formula name
+//----Ordered by NameHash first, then name (see NameHash)
 ROOTBTREE * GetNodeFromRootBTreeByAnnotatedFormulaName(ROOTBTREE * Root,
 char * Name) {
 
     int Comparison;
-        
-    if (*Root == NULL) {
-        return(NULL);
-    } else {
-        Comparison = strcmp((*Root)->TheTree->AnnotatedFormula->
-AnnotatedFormulaUnion.AnnotatedTSTPFormula.Name,Name);
+    unsigned long Hash;
+    char * RootName;
+
+    Hash = NameHash(Name);
+    while (*Root != NULL) {
+        RootName = (*Root)->TheTree->AnnotatedFormula->AnnotatedFormulaUnion.AnnotatedTSTPFormula.Name;
+        Comparison = CompareScrambledNames(NameHash(RootName),RootName,Hash,Name);
         if (Comparison == 0) {
-            return(Root); 
+            return(Root);
         } else if (Comparison > 0) {
-            return(GetNodeFromRootBTreeByAnnotatedFormulaName(&((*Root)->Last),
-Name));     
+            Root = &((*Root)->Last);
         } else {
-            return(GetNodeFromRootBTreeByAnnotatedFormulaName(&((*Root)->Next),
-Name));     
+            Root = &((*Root)->Next);
         }
-    }   
+    }
+    return(NULL);
 }
 //-------------------------------------------------------------------------------------------------
+//----Ordered by NameHash first, then name (see NameHash)
 ROOTBTREE AddRootBTreeNode(ROOTBTREE * Root,TREENODE TreeNode) {
 
     int Comparison;
+    char * Name;
+    unsigned long Hash;
+    char * RootName;
 
-    if (*Root == NULL) {
-        *Root = NewRootNode(TreeNode);
-        return(*Root);
-    } else {
+    Name = TreeNode->AnnotatedFormula->AnnotatedFormulaUnion.AnnotatedTSTPFormula.Name;
+    Hash = NameHash(Name);
+    while (*Root != NULL) {
 //----Check if already there
         if ((*Root)->TheTree == TreeNode) {
             return(*Root);
+        }
+        RootName = (*Root)->TheTree->AnnotatedFormula->AnnotatedFormulaUnion.AnnotatedTSTPFormula.Name;
+        Comparison = CompareScrambledNames(NameHash(RootName),RootName,Hash,Name);
+        if (Comparison == 0) {
+            return(NULL);
+        } else if (Comparison > 0) {
+            Root = &((*Root)->Last);
         } else {
-            Comparison = strcmp((*Root)->TheTree->AnnotatedFormula->
-AnnotatedFormulaUnion.AnnotatedTSTPFormula.Name,TreeNode->AnnotatedFormula->
-AnnotatedFormulaUnion.AnnotatedTSTPFormula.Name);
-            if (Comparison == 0) {
-                return(NULL);
-            } else if (Comparison > 0) {
-                return(AddRootBTreeNode(&((*Root)->Last),TreeNode));
-            } else {
-                return(AddRootBTreeNode(&((*Root)->Next),TreeNode));
-            }
+            Root = &((*Root)->Next);
         }
     }
+    *Root = NewRootNode(TreeNode);
+    return(*Root);
 }
 //-------------------------------------------------------------------------------------------------
 void FreeRootBTree(ROOTBTREE * Root,int MustFreeTree,SIGNATURE Signature) {

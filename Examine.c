@@ -3416,7 +3416,8 @@ char * PutNamesHere) {
     Buffer = GetParentNames(AnnotatedFormula,IncludeDetails,NULL);
     while ((StartOfTheory = strstr(Buffer,"theory(")) != NULL) {
         EndOfTheory = strchr(StartOfTheory,'\n');
-        strcpy(StartOfTheory,EndOfTheory+1);
+//----memmove because the strings overlap (strcpy is undefined then, and garbled names)
+        memmove(StartOfTheory,EndOfTheory+1,strlen(EndOfTheory+1)+1);
     }
 
     return(BufferReturn(&Buffer,PutNamesHere));
